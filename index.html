@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Campaign Privacy Risk Check · MKT3252</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:    #0F766E; --teal-dk:#134E4A; --teal-lt:#CCFBF1; --teal-xl:#F0FDFA;
+  --low:     #16A34A; --low-lt:#DCFCE7;  --low-bdr:#86EFAC;
+  --mod:     #B45309; --mod-lt:#FEF3C7;  --mod-bdr:#FDE68A;
+  --hi:      #DC2626; --hi-lt:#FEE2E2;   --hi-bdr:#FECACA;
+  --ink:     #0F172A; --ink-2:#334155;   --ink-3:#64748B; --ink-4:#94A3B8;
+  --border:  #CBD5E1; --border-lt:#E2E8F0;
+  --bg:      #F0FDFA; --white:#FFFFFF; --g50:#F8FAFC; --g100:#F1F5F9;
+  --r:12px; --r-sm:8px;
+  --sh: 0 1px 3px rgba(0,0,0,.07),0 4px 14px rgba(0,0,0,.06);
+  --sh-lg: 0 4px 8px rgba(0,0,0,.06),0 16px 44px rgba(0,0,0,.10);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.6}
+
+/* ── NAV ── */
+.nav{background:var(--teal-dk);height:52px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:300;box-shadow:0 2px 8px rgba(19,78,74,.3)}
+.nav-uni{font-size:13px;font-weight:800;color:#fff;letter-spacing:.02em}
+.nav-r{display:flex;align-items:center;gap:8px}
+.nav-course{font-size:11px;color:rgba(255,255,255,.5)}
+.nav-tag{font-size:11px;font-weight:700;background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.2);padding:3px 11px;border-radius:20px}
+
+/* ── HERO ── */
+.hero{background:var(--white);padding:24px;border-bottom:1px solid var(--border-lt)}
+.hero-inner{max-width:1060px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--teal);margin-bottom:7px}
+.hero-badge::before{content:'';width:16px;height:2px;background:var(--teal);border-radius:1px}
+.hero-title{font-size:clamp(18px,3vw,24px);font-weight:900;color:var(--ink);margin-bottom:5px;line-height:1.2}
+.hero-desc{font-size:13px;color:var(--ink-3);max-width:580px;line-height:1.6}
+
+/* ── PAGE LAYOUT ── */
+.page{max-width:1060px;margin:0 auto;padding:20px 18px 60px;display:grid;grid-template-columns:1fr 310px;gap:20px;align-items:start}
+@media(max-width:860px){.page{grid-template-columns:1fr}}
+
+/* ── FORM SECTIONS ── */
+.form-col{display:flex;flex-direction:column;gap:16px}
+.sec-card{background:var(--white);border-radius:var(--r);border:1.5px solid var(--border-lt);box-shadow:var(--sh);overflow:hidden}
+.sec-hdr{padding:14px 20px;border-bottom:1.5px solid var(--border-lt);display:flex;align-items:center;gap:12px}
+.sec-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;flex-shrink:0}
+.s1 .sec-num{background:var(--teal)}
+.s2 .sec-num{background:#7C3AED}
+.s3 .sec-num{background:#0369A1}
+.s4 .sec-num{background:#B45309}
+.sec-title{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:2px}
+.sec-sub{font-size:11px;color:var(--ink-3);line-height:1.4}
+.sec-body{padding:18px 20px}
+.sec-instr{font-size:12px;color:var(--ink-3);line-height:1.65;padding:9px 12px;background:var(--g50);border-radius:var(--r-sm);border-left:3px solid var(--border-lt);margin-bottom:16px}
+
+/* ── FIELD GROUPS ── */
+.fld-group{margin-bottom:14px}
+.fld-group:last-child{margin-bottom:0}
+.fld-label{font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:7px;display:block}
+.fld-select{
+  width:100%;padding:10px 32px 10px 12px;border:1.5px solid var(--border);border-radius:var(--r-sm);
+  font-size:13px;color:var(--ink);background:var(--white);font-family:inherit;cursor:pointer;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2394A3B8' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;transition:border-color .18s;
+}
+.fld-select:focus{outline:none;border-color:var(--teal)}
+
+/* Checkbox grid */
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:500px){.check-grid{grid-template-columns:1fr}}
+.check-item{border:1.5px solid var(--border-lt);border-radius:var(--r-sm);padding:9px 12px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:9px;background:var(--white);user-select:none}
+.check-item:hover{border-color:var(--teal)}
+.check-item.checked{border-color:var(--teal);background:var(--teal-xl)}
+.ci-box{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--border);background:var(--g100);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .18s;font-size:11px;font-weight:900}
+.check-item.checked .ci-box{border-color:var(--teal);background:var(--teal);color:#fff}
+.ci-label{font-size:12px;font-weight:600;color:var(--ink-2);line-height:1.3}
+.check-item.checked .ci-label{color:var(--teal-dk)}
+.ci-tag{font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;margin-left:auto;white-space:nowrap;flex-shrink:0}
+.tag-risk{background:var(--hi-lt);color:var(--hi)}
+.tag-warn{background:var(--mod-lt);color:var(--mod)}
+
+/* Privacy principle rows */
+.principle-list{display:flex;flex-direction:column;gap:10px}
+.principle-row{border:1.5px solid var(--border-lt);border-radius:var(--r-sm);overflow:hidden;transition:border-color .18s}
+.pr-head{padding:10px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:var(--g50)}
+.pr-info{flex:1}
+.pr-name{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.pr-q{font-size:11px;color:var(--ink-3);line-height:1.45}
+.pr-toggle{display:flex;gap:0;flex-shrink:0}
+.pr-btn{padding:5px 14px;border:1.5px solid var(--border);background:var(--white);font-size:11px;font-weight:700;cursor:pointer;transition:all .18s;font-family:inherit}
+.pr-btn:first-child{border-radius:var(--r-sm) 0 0 var(--r-sm)}
+.pr-btn:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0;border-left:none}
+.pr-btn:hover:not(.active){background:var(--g100)}
+.pr-btn.yes.active{background:#DCFCE7;border-color:var(--low);color:var(--low)}
+.pr-btn.no.active{background:var(--hi-lt);border-color:var(--hi);color:var(--hi)}
+.principle-row.answered-yes{border-color:var(--low)}
+.principle-row.answered-no{border-color:var(--hi)}
+
+/* Radio cards */
+.radio-cards{display:flex;flex-direction:column;gap:8px}
+.radio-card{border:1.5px solid var(--border-lt);border-radius:var(--r-sm);padding:12px 14px;cursor:pointer;transition:all .18s;display:flex;align-items:flex-start;gap:10px;background:var(--white)}
+.radio-card:hover:not(.rc-active){border-color:var(--teal)}
+.radio-card.rc-active{border-color:var(--teal);background:var(--teal-xl)}
+.rc-radio{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;margin-top:2px;transition:all .18s;display:flex;align-items:center;justify-content:center}
+.radio-card.rc-active .rc-radio{border-color:var(--teal);background:var(--teal)}
+.radio-card.rc-active .rc-radio::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff}
+.rc-text{}
+.rc-name{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.rc-desc{font-size:11px;color:var(--ink-3);line-height:1.5}
+.radio-card.rc-active .rc-name{color:var(--teal-dk)}
+.strategy-explain{margin-top:12px;padding:10px 13px;border-radius:var(--r-sm);font-size:12px;line-height:1.65;display:none;animation:fadeIn .25s ease}
+.strategy-explain.show{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.explain-fp{background:var(--low-lt);border-left:3px solid var(--low);color:#14532D}
+.explain-tp{background:var(--hi-lt);border-left:3px solid var(--hi);color:#7F1D1D}
+.explain-mix{background:var(--mod-lt);border-left:3px solid var(--mod);color:#78350F}
+
+/* AI conditional */
+.ai-sub{margin-top:12px;padding:12px 14px;background:var(--g50);border-radius:var(--r-sm);border:1.5px solid var(--border-lt);display:none}
+.ai-sub.show{display:block;animation:fadeIn .25s ease}
+.ai-sub-label{font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:10px}
+
+/* ── RIGHT PANEL ── */
+.risk-panel{background:var(--white);border-radius:var(--r);border:2px solid var(--border-lt);box-shadow:var(--sh-lg);overflow:hidden;position:sticky;top:70px}
+@media(max-width:860px){.risk-panel{position:static}}
+.rp-head{background:var(--teal-dk);padding:14px 18px}
+.rp-head-title{font-size:12px;font-weight:800;color:#fff;letter-spacing:.02em}
+.rp-head-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+
+/* Score display */
+.score-display{padding:20px 18px 14px;text-align:center;border-bottom:1.5px solid var(--border-lt)}
+.sd-score{font-size:52px;font-weight:900;line-height:1;color:var(--ink);transition:color .3s}
+.sd-max{font-size:16px;color:var(--ink-4);font-weight:400}
+.sd-level{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;margin-top:8px;transition:all .3s}
+.level-low{background:var(--low-lt);color:var(--low);border:1.5px solid var(--low-bdr)}
+.level-mod{background:var(--mod-lt);color:var(--mod);border:1.5px solid var(--mod-bdr)}
+.level-hi{background:var(--hi-lt);color:var(--hi);border:1.5px solid var(--hi-bdr)}
+
+/* Gauge bar */
+.gauge-wrap{padding:12px 18px;border-bottom:1.5px solid var(--border-lt)}
+.gauge-zones{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-bottom:4px}
+.gz-low{background:var(--low);flex:30}
+.gz-mod{background:var(--mod);flex:30;margin:0 2px}
+.gz-hi{background:var(--hi);flex:40}
+.gauge-track{height:14px;border-radius:7px;background:var(--border-lt);overflow:hidden;margin-top:4px;position:relative}
+.gauge-fill{height:100%;border-radius:7px;transition:width .5s cubic-bezier(.25,.46,.45,.94),background .5s}
+.gauge-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--ink-4);margin-top:3px}
+.gauge-pointer{position:absolute;top:-4px;width:3px;height:22px;background:var(--ink);border-radius:2px;transition:left .5s cubic-bezier(.25,.46,.45,.94);transform:translateX(-50%)}
+
+/* Section status */
+.status-list{padding:12px 18px;border-bottom:1.5px solid var(--border-lt)}
+.sl-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-4);margin-bottom:8px}
+.sl-item{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border-lt)}
+.sl-item:last-child{border-bottom:none}
+.sl-name{font-size:12px;color:var(--ink-3)}
+.sl-dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background .2s}
+.sl-dot.done{background:var(--teal)}
+.sl-dot.risk{background:var(--hi)}
+.sl-dot.warn{background:var(--mod)}
+
+/* Buttons */
+.panel-btns{padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.btn-calc{padding:12px;background:var(--teal);color:#fff;font-size:13px;font-weight:800;border:none;border-radius:var(--r-sm);cursor:pointer;transition:all .2s;font-family:inherit;width:100%}
+.btn-calc:hover{background:var(--teal-dk);box-shadow:0 4px 14px rgba(15,118,110,.35);transform:translateY(-1px)}
+.btn-reset{padding:10px;background:var(--g50);color:var(--ink-3);border:1.5px solid var(--border-lt);border-radius:var(--r-sm);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit;width:100%}
+.btn-reset:hover{background:var(--border-lt)}
+
+/* ── RESULTS ── */
+.results-col{grid-column:1 / -1}
+.result-card{background:var(--white);border-radius:var(--r);border:2px solid;box-shadow:var(--sh-lg);overflow:hidden;display:none;animation:popUp .35s ease}
+.result-card.show{display:block}
+@keyframes popUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.result-card.low{border-color:var(--low-bdr)}
+.result-card.mod{border-color:var(--mod-bdr)}
+.result-card.hi{border-color:var(--hi-bdr)}
+
+.rc-banner{display:flex;align-items:center;gap:18px;padding:20px 24px}
+.low .rc-banner{background:var(--low-lt)}
+.mod .rc-banner{background:var(--mod-lt)}
+.hi  .rc-banner{background:var(--hi-lt)}
+.rc-icon{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.low .rc-icon{background:#BBF7D0}
+.mod .rc-icon{background:#FDE68A}
+.hi  .rc-icon{background:#FECACA}
+.rc-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.low .rc-label{color:var(--low)}
+.mod .rc-label{color:var(--mod)}
+.hi  .rc-label{color:var(--hi)}
+.rc-title{font-size:22px;font-weight:900;color:var(--ink);line-height:1.1}
+
+.rc-grid{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1.5px solid var(--border-lt)}
+@media(max-width:600px){.rc-grid{grid-template-columns:1fr}}
+.rc-cell{padding:16px 20px;border-right:1px solid var(--border-lt)}
+.rc-cell:last-child{border-right:none}
+.rc-cell-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-4);margin-bottom:5px}
+.rc-cell-val{font-size:22px;font-weight:900;color:var(--ink)}
+.rc-cell-note{font-size:11px;color:var(--ink-4);margin-top:2px}
+
+.recs-section{padding:20px 24px}
+.recs-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-4);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border-lt)}
+.rec-list{display:flex;flex-direction:column;gap:9px}
+.rec-item{display:flex;align-items:flex-start;gap:12px;padding:11px 14px;border-radius:var(--r-sm);border:1.5px solid var(--border-lt);background:var(--g50)}
+.rec-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.rec-text{font-size:13px;color:var(--ink-2);line-height:1.6}
+.rec-text strong{color:var(--ink)}
+.rec-item.critical{background:var(--hi-lt);border-color:var(--hi-bdr)}
+.rec-item.warning{background:var(--mod-lt);border-color:var(--mod-bdr)}
+.rec-item.info{background:var(--teal-xl);border-color:var(--teal-lt)}
+
+.result-actions{padding:16px 24px;border-top:1.5px solid var(--border-lt);background:var(--g50);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn-copy{padding:11px 22px;background:var(--teal-dk);color:#fff;font-size:13px;font-weight:800;border:none;border-radius:var(--r-sm);cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-copy:hover{background:var(--teal);transform:translateY(-1px)}
+.legal-note{font-size:11px;color:var(--ink-4);font-style:italic;line-height:1.5;flex:1}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" role="banner">
+  <span class="nav-uni">Nexford University</span>
+  <div class="nav-r">
+    <span class="nav-course">MKT3252 · Module 5</span>
+    <span class="nav-tag">Section 2</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Practice Activity</div>
+    <div class="hero-title">Campaign Privacy Risk Check</div>
+    <div class="hero-desc">Review a proposed marketing campaign against six core privacy principles before launch. Make your selections across four sections — the tool will calculate a privacy risk score and provide practical recommendations.</div>
+  </div>
+</div>
+
+<!-- PAGE GRID -->
+<div class="page">
+
+  <!-- FORM COLUMN -->
+  <div class="form-col">
+
+    <!-- SECTION 1: Campaign Setup -->
+    <div class="sec-card s1">
+      <div class="sec-hdr">
+        <div class="sec-num">1</div>
+        <div>
+          <div class="sec-title">Campaign Setup</div>
+          <div class="sec-sub">Define the goal, data sources, and channels for the campaign</div>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="sec-instr">A retail company is launching a personalised email and ad campaign for a new loyalty program. Select the campaign goal and the data sources and channels the team plans to use.</div>
+
+        <div class="fld-group">
+          <label class="fld-label" for="campaign-goal">Campaign goal</label>
+          <select class="fld-select" id="campaign-goal" aria-label="Campaign goal" onchange="onSetupChange()">
+            <option value="">Select a campaign goal…</option>
+            <option value="loyalty">Loyalty program sign-up and engagement</option>
+            <option value="retention">Existing customer retention</option>
+            <option value="acquisition">New customer acquisition</option>
+            <option value="awareness">Brand awareness and reach</option>
+          </select>
+        </div>
+
+        <div class="fld-group">
+          <label class="fld-label">Data sources to be used <span style="font-weight:400;color:var(--ink-4)">(select all that apply)</span></label>
+          <div class="check-grid">
+            <div class="check-item" id="src-loyalty" role="checkbox" tabindex="0" aria-label="First-party loyalty data" onclick="toggleCheck(this)" onkeydown="if(e.key==='Enter'||e.key===' ')toggleCheck(this)">
+              <div class="ci-box" aria-hidden="true"></div>
+              <span class="ci-label">First-party loyalty data</span>
+            </div>
+            <div class="check-item" id="src-purchase" role="checkbox" tabindex="0" aria-label="Purchase history" onclick="toggleCheck(this)" onkeydown="if(e.key==='Enter'||e.key===' ')toggleCheck(this)">
+              <div class="ci-box" aria-hidden="true"></div>
+              <span class="ci-label">Purchase history</span>
+            </div>
+            <div class="check-item" id="src-browsing" role="checkbox" tabindex="0" aria-label="Browsing behaviour" onclick="toggleCheck(this)" onkeydown="if(e.key==='Enter'||e.key===' ')toggleCheck(this)">
+              <div class="ci-box" aria-hidden="true"></div>
+              <span class="ci-label">Browsing behaviour</span>
+            </div>
+            <div class="check-item" id="src-email" role="checkbox" tabindex="0" aria-label="Email list" onclick="toggleCheck(this)" onkeydown="if(e.key==='Enter'||e.key===' ')toggleCheck(this)">
+              <div class="ci-box" aria-hidden="true"></div>
+              <span class="ci-label">Email list</span>
+            </div>
+            <div class="check-item" id="src-thirdparty" role="checkbox" tabindex="0" aria-label="Third-party audience data" onclick="toggleCheck(this)" onkeydown="if(e.key==='Enter'||e.key===' ')toggleCheck(this)">
+              <div class="ci-box" aria-hidden="true"></div>
+              <span class="ci-label">Third-party audience data <span class="ci-tag tag-warn">Added risk</span></span>
+            </div>
+            <div class="check-item" id="src-children" role="checkbox" tabindex="0" aria-label="Children's data" onclick="toggleCheck(this)" onkeydown="if(e.key==='Enter'||e.key===' ')toggleCheck(this)">
+              <div class="ci-box" aria-hidden="true"></div>
+              <span class="ci-label">Children's data <span class="ci-tag tag-risk">High risk</span></span>
+            </div>
+            <div class="check-item" id="src-ai" role="checkbox" tabindex="0" aria-label="AI personalisation tool" onclick="toggleCheck(this)" onkeydown="if(e.key==='Enter'||e.key===' ')toggleCheck(this)">
+              <div class="ci-box" aria-hidden="true"></div>
+              <span class="ci-label">AI personalisation tool</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fld-group" style="margin-bottom:0">
+          <label class="fld-label">Campaign channels <span style="font-weight:400;color:var(--ink-4)">(select all that apply)</span></label>
+          <div class="check-grid">
+            <div class="check-item" id="ch-email" role="checkbox" tabindex="0" aria-label="Email" onclick="toggleCheck(this)" onkeydown="if(e.key==='Enter'||e.key===' ')toggleCheck(this)">
+              <div class="ci-box" aria-hidden="true"></div>
+              <span class="ci-label">Email</span>
+            </div>
+            <div class="check-item" id="ch-ads" role="checkbox" tabindex="0" aria-label="Personalised ads" onclick="toggleCheck(this)" onkeydown="if(e.key==='Enter'||e.key===' ')toggleCheck(this)">
+              <div class="ci-box" aria-hidden="true"></div>
+              <span class="ci-label">Personalised ads</span>
+            </div>
+            <div class="check-item" id="ch-web" role="checkbox" tabindex="0" aria-label="Website recommendations" onclick="toggleCheck(this)" onkeydown="if(e.key==='Enter'||e.key===' ')toggleCheck(this)">
+              <div class="ci-box" aria-hidden="true"></div>
+              <span class="ci-label">Website recommendations</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: Privacy Principle Check -->
+    <div class="sec-card s2">
+      <div class="sec-hdr">
+        <div class="sec-num">2</div>
+        <div>
+          <div class="sec-title">Privacy Principle Check</div>
+          <div class="sec-sub">Answer Yes or No for each of the six core privacy principles</div>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="sec-instr">Review each privacy principle and select whether the campaign currently meets that requirement. Selecting <strong>No</strong> will add to the privacy risk score.</div>
+        <div class="principle-list">
+          <div class="principle-row" id="pr-row-transparency">
+            <div class="pr-head">
+              <div class="pr-info">
+                <div class="pr-name">Transparency</div>
+                <div class="pr-q">Have customers been told what data is collected and how it will be used?</div>
+              </div>
+              <div class="pr-toggle">
+                <button class="pr-btn yes" data-pr="transparency" data-val="yes" aria-label="Yes for Transparency" onclick="setPrinciple(this)">Yes</button>
+                <button class="pr-btn no" data-pr="transparency" data-val="no" aria-label="No for Transparency" onclick="setPrinciple(this)">No</button>
+              </div>
+            </div>
+          </div>
+          <div class="principle-row" id="pr-row-consent">
+            <div class="pr-head">
+              <div class="pr-info">
+                <div class="pr-name">Consent</div>
+                <div class="pr-q">Has informed permission been collected for this specific marketing use?</div>
+              </div>
+              <div class="pr-toggle">
+                <button class="pr-btn yes" data-pr="consent" data-val="yes" aria-label="Yes for Consent" onclick="setPrinciple(this)">Yes</button>
+                <button class="pr-btn no" data-pr="consent" data-val="no" aria-label="No for Consent" onclick="setPrinciple(this)">No</button>
+              </div>
+            </div>
+          </div>
+          <div class="principle-row" id="pr-row-minimization">
+            <div class="pr-head">
+              <div class="pr-info">
+                <div class="pr-name">Data minimisation</div>
+                <div class="pr-q">Is every data type selected above necessary for the campaign goal?</div>
+              </div>
+              <div class="pr-toggle">
+                <button class="pr-btn yes" data-pr="minimization" data-val="yes" aria-label="Yes for Data minimisation" onclick="setPrinciple(this)">Yes</button>
+                <button class="pr-btn no" data-pr="minimization" data-val="no" aria-label="No for Data minimisation" onclick="setPrinciple(this)">No</button>
+              </div>
+            </div>
+          </div>
+          <div class="principle-row" id="pr-row-access">
+            <div class="pr-head">
+              <div class="pr-info">
+                <div class="pr-name">Access and control</div>
+                <div class="pr-q">Can customers opt out or request changes or deletion of their data?</div>
+              </div>
+              <div class="pr-toggle">
+                <button class="pr-btn yes" data-pr="access" data-val="yes" aria-label="Yes for Access and control" onclick="setPrinciple(this)">Yes</button>
+                <button class="pr-btn no" data-pr="access" data-val="no" aria-label="No for Access and control" onclick="setPrinciple(this)">No</button>
+              </div>
+            </div>
+          </div>
+          <div class="principle-row" id="pr-row-security">
+            <div class="pr-head">
+              <div class="pr-info">
+                <div class="pr-name">Security</div>
+                <div class="pr-q">Is data access limited to approved teams and vendors only?</div>
+              </div>
+              <div class="pr-toggle">
+                <button class="pr-btn yes" data-pr="security" data-val="yes" aria-label="Yes for Security" onclick="setPrinciple(this)">Yes</button>
+                <button class="pr-btn no" data-pr="security" data-val="no" aria-label="No for Security" onclick="setPrinciple(this)">No</button>
+              </div>
+            </div>
+          </div>
+          <div class="principle-row" id="pr-row-accountability">
+            <div class="pr-head">
+              <div class="pr-info">
+                <div class="pr-name">Accountability</div>
+                <div class="pr-q">Is there a clear owner responsible for data review before launch?</div>
+              </div>
+              <div class="pr-toggle">
+                <button class="pr-btn yes" data-pr="accountability" data-val="yes" aria-label="Yes for Accountability" onclick="setPrinciple(this)">Yes</button>
+                <button class="pr-btn no" data-pr="accountability" data-val="no" aria-label="No for Accountability" onclick="setPrinciple(this)">No</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: Data Strategy Check -->
+    <div class="sec-card s3">
+      <div class="sec-hdr">
+        <div class="sec-num">3</div>
+        <div>
+          <div class="sec-title">Data Strategy Check</div>
+          <div class="sec-sub">Identify whether the campaign relies mainly on first-party or third-party data</div>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="sec-instr">First-party data is more sustainable — customers provide it directly through owned channels. Third-party data may expand reach but creates additional privacy, transparency, and regulatory risk.</div>
+        <div class="radio-cards">
+          <div class="radio-card" id="ds-fp" role="radio" tabindex="0" aria-label="Mainly first-party data" onclick="setDataStrategy('fp',this)" onkeydown="if(event.key==='Enter'||event.key===' ')setDataStrategy('fp',this)">
+            <div class="rc-radio" aria-hidden="true"></div>
+            <div class="rc-text">
+              <div class="rc-name">Mainly first-party data</div>
+              <div class="rc-desc">Loyalty data, purchase history, email list — data collected directly through the brand's own interactions with customers</div>
+            </div>
+          </div>
+          <div class="radio-card" id="ds-tp" role="radio" tabindex="0" aria-label="Mainly third-party data" onclick="setDataStrategy('tp',this)" onkeydown="if(event.key==='Enter'||event.key===' ')setDataStrategy('tp',this)">
+            <div class="rc-radio" aria-hidden="true"></div>
+            <div class="rc-text">
+              <div class="rc-name">Mainly third-party data</div>
+              <div class="rc-desc">Audience segments or lists purchased from external providers — data collected by others, not directly through the brand's own channels</div>
+            </div>
+          </div>
+          <div class="radio-card" id="ds-mix" role="radio" tabindex="0" aria-label="A mix of first and third-party data" onclick="setDataStrategy('mix',this)" onkeydown="if(event.key==='Enter'||event.key===' ')setDataStrategy('mix',this)">
+            <div class="rc-radio" aria-hidden="true"></div>
+            <div class="rc-text">
+              <div class="rc-name">A mix of first and third-party data</div>
+              <div class="rc-desc">Combining own customer data with externally sourced audience data to extend reach</div>
+            </div>
+          </div>
+        </div>
+        <div class="strategy-explain explain-fp" id="explain-fp"><strong>Lower risk.</strong> First-party data is collected directly from customers through the brand's own channels and interactions. When supported by clear transparency notices and proper consent processes, first-party data is generally more compliant and more trusted by customers. It also creates a more sustainable long-term data strategy.</div>
+        <div class="strategy-explain explain-tp" id="explain-tp"><strong>Higher risk.</strong> Third-party data increases transparency and regulatory risk because customers may not know their data was shared or used in this way. Regulations such as GDPR and CCPA place additional requirements on organisations using third-party data. Review how the data was originally collected and whether customers were informed about this type of use.</div>
+        <div class="strategy-explain explain-mix" id="explain-mix"><strong>Moderate risk.</strong> Combining first and third-party data creates value but also adds privacy risk. The third-party data components require additional transparency, consent review, and regulatory checks. Consider whether the third-party data is genuinely necessary for the campaign goal, or whether the first-party data alone would be sufficient.</div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: AI and Vendor Check -->
+    <div class="sec-card s4">
+      <div class="sec-hdr">
+        <div class="sec-num">4</div>
+        <div>
+          <div class="sec-title">AI and Vendor Check</div>
+          <div class="sec-sub">Assess whether AI tools or external vendors will process customer data</div>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="sec-instr">AI tools and third-party vendors must be reviewed before use. Customer data may be processed, stored, shared, or reused outside the organisation. Human judgment is needed to assess trust, authenticity, and long-term risk.</div>
+        <div class="fld-group" style="margin-bottom:0">
+          <label class="fld-label">Will an AI tool or external vendor process customer data for this campaign?</label>
+          <div class="radio-cards" style="gap:6px">
+            <div class="radio-card" id="ai-yes" role="radio" tabindex="0" aria-label="Yes, AI or vendor will be used" onclick="setAI('yes',this)" onkeydown="if(event.key==='Enter'||event.key===' ')setAI('yes',this)">
+              <div class="rc-radio" aria-hidden="true"></div>
+              <div class="rc-text"><div class="rc-name">Yes — an AI tool or external vendor will be used</div></div>
+            </div>
+            <div class="radio-card" id="ai-no" role="radio" tabindex="0" aria-label="No, processing stays internal" onclick="setAI('no',this)" onkeydown="if(event.key==='Enter'||event.key===' ')setAI('no',this)">
+              <div class="rc-radio" aria-hidden="true"></div>
+              <div class="rc-text"><div class="rc-name">No — data processing stays within the organisation</div></div>
+            </div>
+          </div>
+          <div class="ai-sub" id="ai-sub">
+            <div class="ai-sub-label">Does the team know how the vendor processes, stores, shares, and protects customer data?</div>
+            <div class="radio-cards" style="gap:6px">
+              <div class="radio-card" id="ai-sg-yes" role="radio" tabindex="0" aria-label="Yes, safeguards are confirmed" onclick="setAISafeguard('yes',this)" onkeydown="if(event.key==='Enter'||event.key===' ')setAISafeguard('yes',this)">
+                <div class="rc-radio" aria-hidden="true"></div>
+                <div class="rc-text"><div class="rc-name">Yes — data safeguards have been confirmed</div></div>
+              </div>
+              <div class="radio-card" id="ai-sg-no" role="radio" tabindex="0" aria-label="No, safeguards unknown" onclick="setAISafeguard('no',this)" onkeydown="if(event.key==='Enter'||event.key===' ')setAISafeguard('no',this)">
+                <div class="rc-radio" aria-hidden="true"></div>
+                <div class="rc-text"><div class="rc-name" style="color:var(--hi)">No — the team does not know how data is handled</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /form-col -->
+
+  <!-- RISK PANEL (right, sticky) -->
+  <aside>
+    <div class="risk-panel" aria-label="Live privacy risk score">
+      <div class="rp-head">
+        <div class="rp-head-title">Privacy Risk Score</div>
+        <div class="rp-head-sub">Updates as you make selections</div>
+      </div>
+
+      <div class="score-display">
+        <div class="sd-score" id="live-score" style="color:var(--low)">0<span class="sd-max">/100</span></div>
+        <div><span class="sd-level level-low" id="live-level">⬤ Low Risk</span></div>
+      </div>
+
+      <div class="gauge-wrap">
+        <div class="gauge-zones" aria-hidden="true">
+          <div class="gz-low" title="Low risk zone"></div>
+          <div class="gz-mod" title="Moderate risk zone"></div>
+          <div class="gz-hi" title="High risk zone"></div>
+        </div>
+        <div class="gauge-track" aria-label="Risk level bar">
+          <div class="gauge-fill" id="gauge-fill" style="width:0%;background:var(--low)"></div>
+          <div class="gauge-pointer" id="gauge-pointer" style="left:0%"></div>
+        </div>
+        <div class="gauge-labels"><span>0</span><span>Low</span><span>Moderate</span><span>High</span><span>100</span></div>
+      </div>
+
+      <div class="status-list">
+        <div class="sl-title">Section completion</div>
+        <div class="sl-item"><span class="sl-name">Campaign setup</span><div class="sl-dot" id="dot-s1" aria-hidden="true"></div></div>
+        <div class="sl-item"><span class="sl-name">Privacy principles</span><div class="sl-dot" id="dot-s2" aria-hidden="true"></div></div>
+        <div class="sl-item"><span class="sl-name">Data strategy</span><div class="sl-dot" id="dot-s3" aria-hidden="true"></div></div>
+        <div class="sl-item"><span class="sl-name">AI and vendor check</span><div class="sl-dot" id="dot-s4" aria-hidden="true"></div></div>
+      </div>
+
+      <div class="panel-btns">
+        <button class="btn-calc" id="btn-calc" aria-label="Calculate full privacy risk report">Calculate Risk →</button>
+        <button class="btn-reset" id="btn-reset" aria-label="Reset all selections">Reset</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RESULTS -->
+  <div class="results-col">
+    <div class="result-card" id="result-card" aria-live="polite">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+const state = {
+  goal: '',
+  principles: {transparency:'',consent:'',minimization:'',access:'',security:'',accountability:''},
+  dataStrategy: '',
+  aiUsed: '',
+  aiSafeguards: ''
+};
+
+// ─────────────────────────────────────────
+// CHECK ITEMS (setup)
+// ─────────────────────────────────────────
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  const box = el.querySelector('.ci-box');
+  box.textContent = el.classList.contains('checked') ? '✓' : '';
+  el.setAttribute('aria-checked', el.classList.contains('checked'));
+  onSetupChange();
+}
+
+function onSetupChange() {
+  state.goal = document.getElementById('campaign-goal').value;
+  updateScore();
+  updateSectionDots();
+}
+
+function isChecked(id) {
+  return document.getElementById(id)?.classList.contains('checked') || false;
+}
+
+// ─────────────────────────────────────────
+// PRIVACY PRINCIPLES
+// ─────────────────────────────────────────
+function setPrinciple(btn) {
+  const pr = btn.dataset.pr;
+  const val = btn.dataset.val;
+  const row = document.getElementById('pr-row-'+pr);
+  // Clear sibling buttons
+  row.querySelectorAll('.pr-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  row.className = 'principle-row answered-'+val;
+  state.principles[pr] = val;
+  updateScore();
+  updateSectionDots();
+}
+
+// ─────────────────────────────────────────
+// DATA STRATEGY
+// ─────────────────────────────────────────
+function setDataStrategy(val, el) {
+  document.querySelectorAll('.radio-card[id^="ds-"]').forEach(c=>{c.classList.remove('rc-active');c.setAttribute('aria-checked','false')});
+  el.classList.add('rc-active');el.setAttribute('aria-checked','true');
+  state.dataStrategy = val;
+  // Show explanation
+  ['fp','tp','mix'].forEach(v=>{
+    const ex=document.getElementById('explain-'+v);
+    if(ex)ex.className='strategy-explain explain-'+v+(v===val?' show':'');
+  });
+  updateScore();
+  updateSectionDots();
+}
+
+// ─────────────────────────────────────────
+// AI CHECK
+// ─────────────────────────────────────────
+function setAI(val, el) {
+  ['ai-yes','ai-no'].forEach(id=>{
+    const c=document.getElementById(id);
+    if(c){c.classList.remove('rc-active');c.setAttribute('aria-checked','false');}
+  });
+  el.classList.add('rc-active');el.setAttribute('aria-checked','true');
+  state.aiUsed = val;
+  state.aiSafeguards = '';
+  document.getElementById('ai-sub').className='ai-sub'+(val==='yes'?' show':'');
+  ['ai-sg-yes','ai-sg-no'].forEach(id=>{
+    const c=document.getElementById(id);
+    if(c){c.classList.remove('rc-active');c.setAttribute('aria-checked','false');}
+  });
+  updateScore();
+  updateSectionDots();
+}
+
+function setAISafeguard(val, el) {
+  ['ai-sg-yes','ai-sg-no'].forEach(id=>{
+    const c=document.getElementById(id);
+    if(c){c.classList.remove('rc-active');c.setAttribute('aria-checked','false');}
+  });
+  el.classList.add('rc-active');el.setAttribute('aria-checked','true');
+  state.aiSafeguards = val;
+  updateScore();
+  updateSectionDots();
+}
+
+// ─────────────────────────────────────────
+// SCORING
+// ─────────────────────────────────────────
+function calcScore() {
+  let s = 0;
+  // Privacy principles
+  if(state.principles.transparency   === 'no') s += 14;
+  if(state.principles.consent        === 'no') s += 14;
+  if(state.principles.minimization   === 'no') s += 10;
+  if(state.principles.access         === 'no') s += 10;
+  if(state.principles.security       === 'no') s += 10;
+  if(state.principles.accountability === 'no') s += 8;
+  // Data sources
+  if(isChecked('src-thirdparty')) s += 8;
+  if(isChecked('src-children'))   s += 18;
+  // Data strategy
+  if(state.dataStrategy === 'tp')  s += 7;
+  if(state.dataStrategy === 'mix') s += 3;
+  // AI/Vendor
+  if(state.aiUsed === 'yes') {
+    if(state.aiSafeguards === 'no' || state.aiSafeguards === '') s += 12;
+    else s += 3;
+  }
+  return Math.min(100, s);
+}
+
+function getLevel(score) {
+  if(score <= 30) return 'low';
+  if(score <= 60) return 'mod';
+  return 'hi';
+}
+function getLevelLabel(score) {
+  if(score <= 30) return 'Low Risk';
+  if(score <= 60) return 'Moderate Risk';
+  return 'High Risk';
+}
+function getLevelColor(level) {
+  return level==='low'?'var(--low)':level==='mod'?'var(--mod)':'var(--hi)';
+}
+function getLevelClass(level) {
+  return level==='low'?'level-low':level==='mod'?'level-mod':'level-hi';
+}
+
+function updateScore() {
+  const score = calcScore();
+  const level = getLevel(score);
+  const col   = getLevelColor(level);
+  // Score number
+  const scoreEl = document.getElementById('live-score');
+  scoreEl.innerHTML = score+'<span class="sd-max">/100</span>';
+  scoreEl.style.color = col;
+  // Level badge
+  const levelEl = document.getElementById('live-level');
+  levelEl.textContent = '⬤ '+getLevelLabel(score);
+  levelEl.className = 'sd-level '+getLevelClass(level);
+  // Gauge
+  document.getElementById('gauge-fill').style.width = score+'%';
+  document.getElementById('gauge-fill').style.background = col;
+  document.getElementById('gauge-pointer').style.left = score+'%';
+}
+
+// ─────────────────────────────────────────
+// SECTION DOTS
+// ─────────────────────────────────────────
+function updateSectionDots() {
+  // S1: has goal + at least one data source
+  const s1done = state.goal && (isChecked('src-loyalty')||isChecked('src-purchase')||isChecked('src-browsing')||isChecked('src-email')||isChecked('src-thirdparty')||isChecked('src-children')||isChecked('src-ai'));
+  setDot('dot-s1', s1done ? (isChecked('src-thirdparty')||isChecked('src-children')?'warn':'done') : '');
+
+  // S2: all 6 answered
+  const prAll = Object.values(state.principles).every(v=>v!=='');
+  const prRisk = Object.values(state.principles).some(v=>v==='no');
+  setDot('dot-s2', prAll ? (prRisk?'risk':'done') : '');
+
+  // S3
+  setDot('dot-s3', state.dataStrategy ? (state.dataStrategy==='tp'?'risk':state.dataStrategy==='mix'?'warn':'done') : '');
+
+  // S4
+  const s4done = state.aiUsed === 'no' || (state.aiUsed === 'yes' && state.aiSafeguards !== '');
+  const s4risk = state.aiUsed === 'yes' && (state.aiSafeguards === 'no' || state.aiSafeguards === '');
+  setDot('dot-s4', s4done ? (state.aiUsed==='yes'&&state.aiSafeguards==='no'?'risk':'done') : (state.aiUsed==='yes'&&state.aiSafeguards===''?'warn':''));
+}
+
+function setDot(id, status) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.className = 'sl-dot'+(status?' '+status:'');
+}
+
+// ─────────────────────────────────────────
+// CALCULATE (full results)
+// ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('btn-calc').addEventListener('click', showResults);
+  document.getElementById('btn-reset').addEventListener('click', resetAll);
+  updateScore();
+});
+
+function showResults() {
+  const score = calcScore();
+  const level = getLevel(score);
+  const col   = getLevelColor(level);
+  const levelLabel = getLevelLabel(score);
+
+  const recommendation =
+    level==='low' ? 'Ready for privacy review' :
+    level==='mod' ? 'Modify before approval' :
+    'Do not launch until risks are resolved';
+
+  const icon = level==='low'?'✅':level==='mod'?'⚠️':'🚫';
+  const recColor = col;
+
+  // Build recommendations
+  const recs = [];
+
+  if(state.principles.transparency === 'no')
+    recs.push({type:'critical',icon:'📢',text:'<strong>Transparency:</strong> Document what data is collected and how it will be used, and communicate this clearly to customers before the campaign launches. Regulations such as GDPR and CCPA require organisations to inform individuals about data collection and purpose.'});
+  if(state.principles.consent === 'no')
+    recs.push({type:'critical',icon:'✋',text:'<strong>Consent:</strong> Establish a process to collect informed permission for this specific marketing use before using any customer data. Consent must be given for a defined purpose — existing consent for one use does not automatically cover new uses.'});
+  if(state.principles.minimization === 'no')
+    recs.push({type:'warning',icon:'🗂️',text:'<strong>Data minimisation:</strong> Review all data sources selected and remove any that are not directly necessary for the campaign goal. Collecting more data than needed increases privacy risk and may conflict with data minimisation requirements under GDPR and CPRA.'});
+  if(state.principles.access === 'no')
+    recs.push({type:'critical',icon:'🔓',text:'<strong>Access and control:</strong> Ensure customers have a clear and simple way to opt out, update their preferences, or request deletion of their data before launch. Access and deletion rights are central requirements under both GDPR and CCPA/CPRA.'});
+  if(state.principles.security === 'no')
+    recs.push({type:'critical',icon:'🔒',text:'<strong>Security:</strong> Confirm that customer data access is restricted to approved teams and vendors only. Implement appropriate safeguards to prevent unauthorised access, loss, or misuse of personal information before the campaign runs.'});
+  if(state.principles.accountability === 'no')
+    recs.push({type:'warning',icon:'👤',text:'<strong>Accountability:</strong> Assign a clear owner who is responsible for reviewing privacy compliance before launch. Accountability means the organisation must be able to demonstrate that data is handled in line with privacy requirements.'});
+  if(isChecked('src-thirdparty'))
+    recs.push({type:'warning',icon:'🔗',text:'<strong>Third-party data:</strong> Third-party audience data carries additional transparency and regulatory risk. Review how this data was originally collected and whether customers were informed about this type of use. Check for compliance with GDPR, CCPA, and CPRA requirements for third-party data use.'});
+  if(isChecked('src-children'))
+    recs.push({type:'critical',icon:'🚸',text:'<strong>Children\'s data:</strong> Data involving children under the age of 13 is subject to strict legal requirements under COPPA. Do not proceed with this data until a legal review has been completed. This is a high-risk area that requires specialist guidance.'});
+  if(state.dataStrategy === 'tp')
+    recs.push({type:'warning',icon:'📊',text:'<strong>Data strategy:</strong> Relying mainly on third-party data creates a less sustainable long-term strategy. Consider building first-party data collection through owned channels such as loyalty programmes, email sign-ups, and website interactions to reduce regulatory and transparency risk over time.'});
+  if(state.dataStrategy === 'mix')
+    recs.push({type:'info',icon:'💡',text:'<strong>Data strategy:</strong> The mix of first and third-party data adds moderate risk. Evaluate whether all third-party data components are genuinely necessary for the campaign goal. Reducing reliance on third-party data where possible will improve compliance and audience trust.'});
+  if(state.aiUsed === 'yes' && (state.aiSafeguards === 'no' || state.aiSafeguards === ''))
+    recs.push({type:'critical',icon:'🤖',text:'<strong>AI and vendor risk:</strong> Before using an AI personalisation tool or external vendor, the team must confirm how customer data is processed, stored, shared, and protected by that vendor. Customer data processed outside the organisation may be reused or shared in ways the brand cannot control.'});
+  if(state.aiUsed === 'yes' && state.aiSafeguards === 'yes')
+    recs.push({type:'info',icon:'🤖',text:'<strong>AI and vendor check:</strong> Data safeguards have been confirmed for the AI tool or vendor. Continue to monitor the vendor\'s data practices and review the agreement regularly to ensure ongoing compliance as the campaign runs.'});
+
+  if(recs.length === 0)
+    recs.push({type:'info',icon:'✅',text:'No specific risk areas were identified based on your current selections. Continue to the privacy review stage and confirm that all transparency, consent, and security measures are in place before launch.'});
+
+  const recsHtml = recs.map(r=>
+    `<div class="rec-item ${r.type}"><div class="rec-icon">${r.icon}</div><div class="rec-text">${r.text}</div></div>`
+  ).join('');
+
+  const dataStrategyLabel = state.dataStrategy==='fp'?'Mainly first-party':state.dataStrategy==='tp'?'Mainly third-party':state.dataStrategy==='mix'?'First and third-party mix':'Not specified';
+
+  const card = document.getElementById('result-card');
+  card.className = 'result-card show '+level;
+  card.innerHTML = `
+    <div class="rc-banner">
+      <div class="rc-icon">${icon}</div>
+      <div>
+        <div class="rc-label">Privacy Risk Assessment</div>
+        <div class="rc-title">${recommendation}</div>
+      </div>
+    </div>
+    <div class="rc-grid">
+      <div class="rc-cell">
+        <div class="rc-cell-label">Risk score</div>
+        <div class="rc-cell-val" style="color:${col}">${score}<span style="font-size:14px;font-weight:400;color:var(--ink-4)"> / 100</span></div>
+        <div class="rc-cell-note">${levelLabel}</div>
+      </div>
+      <div class="rc-cell">
+        <div class="rc-cell-label">Data strategy</div>
+        <div class="rc-cell-val" style="font-size:16px">${dataStrategyLabel}</div>
+        <div class="rc-cell-note">${state.dataStrategy==='fp'?'Lower privacy risk':state.dataStrategy==='tp'?'Higher regulatory risk':'Moderate risk'}</div>
+      </div>
+      <div class="rc-cell">
+        <div class="rc-cell-label">Principles met</div>
+        <div class="rc-cell-val">${Object.values(state.principles).filter(v=>v==='yes').length}<span style="font-size:14px;font-weight:400;color:var(--ink-4)"> / 6</span></div>
+        <div class="rc-cell-note">of six core principles</div>
+      </div>
+    </div>
+    <div class="recs-section">
+      <div class="recs-title">Recommended actions (${recs.length} item${recs.length!==1?'s':''})</div>
+      <div class="rec-list">${recsHtml}</div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-copy" id="btn-copy-res" aria-label="Copy results to clipboard">Copy Results</button>
+      <div class="legal-note">This activity supports marketing analysis and does not replace legal advice.</div>
+    </div>`;
+
+  document.getElementById('btn-copy-res').addEventListener('click', () => copyResults(score, level, levelLabel, recommendation, recs));
+  card.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ─────────────────────────────────────────
+// COPY RESULTS
+// ─────────────────────────────────────────
+function copyResults(score, level, levelLabel, recommendation, recs) {
+  const lines = [
+    'CAMPAIGN PRIVACY RISK CHECK — MKT3252',
+    '─'.repeat(46),
+    `Privacy Risk Score: ${score} / 100`,
+    `Risk Level: ${levelLabel}`,
+    `Launch Recommendation: ${recommendation}`,
+    `Data Strategy: ${state.dataStrategy==='fp'?'Mainly first-party':state.dataStrategy==='tp'?'Mainly third-party':state.dataStrategy==='mix'?'Mix':'Not specified'}`,
+    `Privacy Principles Met: ${Object.values(state.principles).filter(v=>v==='yes').length} / 6`,
+    '─'.repeat(46),
+    'RECOMMENDED ACTIONS:',
+    ...recs.map((r,i)=>`${i+1}. ${r.text.replace(/<[^>]+>/g,'').trim()}`),
+    '─'.repeat(46),
+    'This activity supports marketing analysis and does not replace legal advice.',
+    'Generated with MKT3252 Campaign Privacy Risk Check · Nexford University'
+  ];
+  const text = lines.join('\n');
+  const btn = document.getElementById('btn-copy-res');
+  const ok = () => { btn.textContent='Copied ✓'; setTimeout(()=>btn.textContent='Copy Results',2500); };
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(text).then(ok).catch(()=>fbCopy(text,ok));
+  } else { fbCopy(text,ok); }
+}
+function fbCopy(text,cb){
+  const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb();}catch(e){}
+  document.body.removeChild(ta);
+}
+
+// ─────────────────────────────────────────
+// RESET
+// ─────────────────────────────────────────
+function resetAll() {
+  // Selects
+  document.getElementById('campaign-goal').value='';
+  state.goal='';
+  // Checkboxes
+  document.querySelectorAll('.check-item').forEach(el=>{
+    el.classList.remove('checked');el.setAttribute('aria-checked','false');
+    el.querySelector('.ci-box').textContent='';
+  });
+  // Principles
+  Object.keys(state.principles).forEach(k=>state.principles[k]='');
+  document.querySelectorAll('.pr-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.principle-row').forEach(r=>r.className='principle-row');
+  // Data strategy
+  state.dataStrategy='';
+  document.querySelectorAll('.radio-card[id^="ds-"]').forEach(c=>{c.classList.remove('rc-active');c.setAttribute('aria-checked','false');});
+  ['fp','tp','mix'].forEach(v=>{
+    const ex=document.getElementById('explain-'+v);
+    if(ex)ex.className='strategy-explain explain-'+v;
+  });
+  // AI
+  state.aiUsed='';state.aiSafeguards='';
+  ['ai-yes','ai-no','ai-sg-yes','ai-sg-no'].forEach(id=>{
+    const c=document.getElementById(id);
+    if(c){c.classList.remove('rc-active');c.setAttribute('aria-checked','false');}
+  });
+  document.getElementById('ai-sub').className='ai-sub';
+  // Result
+  const rc=document.getElementById('result-card');
+  rc.className='result-card';rc.innerHTML='';
+  updateScore();
+  updateSectionDots();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
